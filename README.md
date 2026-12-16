@@ -45,7 +45,7 @@ async def main() -> None:
         response = await session.execute(
             Email.query(
                 filter=and_(
-                    Email.in_mailbox(inbox.id), 
+                    Email.in_mailbox(inbox.id),
                     Email.not_keyword(Keywords.SEEN)
                 ),
                 sort=[
@@ -57,7 +57,7 @@ async def main() -> None:
                 limit=10,
             ).then(
                 lambda found: Email.get(
-                    found.ids, 
+                    found.ids,
                     properties=[Email.subject, Email.from_]
                 )
             )
