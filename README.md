@@ -33,7 +33,9 @@ async def main() -> None:
     login = BasicLogin("me@example.com", "secret")
     async with start_session(login, MailCapability) as session:
         response = await session.execute(
-            Mailbox.query(filter=Mailbox.with_role("inbox")).then(
+            Mailbox.query(
+                filter=Mailbox.with_role("inbox")
+            ).then(
                 lambda found: Mailbox.get(found.ids)
             )
         )
@@ -43,13 +45,20 @@ async def main() -> None:
         response = await session.execute(
             Email.query(
                 filter=and_(
-                    Email.in_mailbox(inbox.id), Email.not_keyword(Keywords.SEEN)
+                    Email.in_mailbox(inbox.id), 
+                    Email.not_keyword(Keywords.SEEN)
                 ),
-                sort=[Comparator(Email.received_at.attr_name, is_ascending=False)],
+                sort=[
+                    Comparator(
+                        Email.received_at.attr_name,
+                        is_ascending=False
+                    )
+                ],
                 limit=10,
             ).then(
                 lambda found: Email.get(
-                    found.ids, properties=[Email.subject, Email.from_]
+                    found.ids, 
+                    properties=[Email.subject, Email.from_]
                 )
             )
         )

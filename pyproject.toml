@@ -76,6 +76,10 @@ lint.ignore = [
 # CI's scripts print what they do (T201) and run pip and pytest (S603).
 ".github/**" = ["T201", "S603"]
 
+[tool.ruff.format]
+# Python files only: the code blocks in README.md are laid out by hand
+exclude = ["*.md"]
+
 [tool.pytest.ini_options]
 # Run in parallel on every core; `-n0` runs in this process, for a
 # debugger or a single test.
