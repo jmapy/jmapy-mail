@@ -19,7 +19,9 @@ Find the inbox
 .. code-block:: python
 
    response = await session.execute(
-       Mailbox.query(filter=Mailbox.with_role("inbox")).then(
+       Mailbox.query(
+           filter=Mailbox.with_role("inbox")
+       ).then(
            lambda found: Mailbox.get(found.ids)
        )
    )
@@ -39,12 +41,22 @@ List the newest emails
    response = await session.execute(
        Email.query(
            filter=Email.in_mailbox(inbox.id),
-           sort=[Comparator(Email.received_at.attr_name, is_ascending=False)],
-           limit=20,
+           sort=[
+               Comparator(
+                   Email.received_at.attr_name,
+                   is_ascending=False
+               )
+           ],
+           limit=20
        ).then(
            lambda found: Email.get(
                found.ids,
-               properties=[Email.subject, Email.from_, Email.received_at, Email.keywords],
+               properties=[
+                   Email.subject,
+                   Email.from_,
+                   Email.received_at,
+                   Email.keywords
+               ]
            )
        )
    )
@@ -74,7 +86,7 @@ Read an email's text
        Email.get(
            [email_id],
            properties=[Email.subject, Email.text_body, Email.body_values],
-           fetch_text_body_values=True,
+           fetch_text_body_values=True
        )
    )
    (email,) = response.expect_first().list
@@ -93,8 +105,14 @@ Search, with the matches highlighted
 
    search = Email.text_contains("invoice")
    response = await session.execute(
-       Email.query(filter=search, limit=10).then(
-           lambda found: SearchSnippet.get(found.ids, filter=search)
+       Email.query(
+           filter=search,
+           limit=10
+       ).then(
+           lambda found: SearchSnippet.get(
+               found.ids,
+               filter=search
+           )
        )
    )
    _, snippets = response.expect_all()
@@ -115,13 +133,13 @@ Mark as read, flag, move and delete
            update={
                email_id: {
                    Email.keywords[Keywords.SEEN]: True,
-                   Email.keywords[Keywords.FLAGGED]: True,
+                   Email.keywords[Keywords.FLAGGED]: True
                },
                other_id: {
-                   Email.mailbox_ids: {archive_id: True},
-               },
+                   Email.mailbox_ids: {archive_id: True}
+               }
            },
-           destroy=[spam_id],
+           destroy=[spam_id]
        )
    )
    result = response.expect_first()
@@ -143,7 +161,10 @@ Download attachments
 .. code-block:: python
 
    response = await session.execute(
-       Email.get([email_id], properties=[Email.blob_id, Email.attachments])
+       Email.get(
+           [email_id],
+           properties=[Email.blob_id, Email.attachments]
+       )
    )
    (email,) = response.expect_first().list
    for attachment in email.attachments:
@@ -165,7 +186,8 @@ Import a message
 .. code-block:: python
 
    blob = await session.upload(
-       Path("message.eml").read_bytes(), content_type="message/rfc822"
+       Path("message.eml").read_bytes(),
+       content_type="message/rfc822"
    )
    assert blob.blob_id is not None
    response = await session.execute(
@@ -174,7 +196,7 @@ Import a message
                "new": EmailImport(
                    blob_id=blob.blob_id,
                    mailbox_ids={inbox.id: True},
-                   keywords={Keywords.SEEN: True},
+                   keywords={Keywords.SEEN: True}
                )
            }
        )
@@ -192,18 +214,30 @@ Create, rename and delete a mailbox
 .. code-block:: python
 
    response = await session.execute(
-       Mailbox.set(create={"new": Mailbox(name="Receipts", parent_id=inbox.id)})
+       Mailbox.set(
+           create={
+               "new": Mailbox(
+                   name="Receipts",
+                   parent_id=inbox.id
+               )
+           }
+       )
    )
    created = response.expect_first().created
    assert created is not None
    receipts_id = created["new"].id
 
    await session.execute(
-       Mailbox.set(update={receipts_id: {Mailbox.name: "Invoices"}})
+       Mailbox.set(
+           update={receipts_id: {Mailbox.name: "Invoices"}}
+       )
    )
 
    await session.execute(
-       Mailbox.set(destroy=[receipts_id], on_destroy_remove_emails=True)
+       Mailbox.set(
+           destroy=[receipts_id],
+           on_destroy_remove_emails=True
+       )
    )
 
 Without ``on_destroy_remove_emails``, the server refuses to delete a mailbox
