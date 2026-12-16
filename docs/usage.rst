@@ -27,7 +27,9 @@ use. A request about a mail type then names the mail capability in its
    async def main() -> None:
        login = BasicLogin("me@example.com", "secret")
        async with start_session(login, MailCapability) as session:
-           response = await session.execute(Mailbox.get())
+           response = await session.execute(
+               Mailbox.get()
+           )
            for mailbox in response.expect_first().list:
                print(mailbox.name, mailbox.unread_emails)
 
@@ -77,7 +79,10 @@ to fetch only those:
 
 .. code-block:: python
 
-   Email.get(ids, properties=[Email.subject, Email.from_, Email.received_at])
+   Email.get(
+       ids,
+       properties=[Email.subject, Email.from_, Email.received_at]
+   )
 
 Filters
 -------
@@ -96,7 +101,7 @@ and ``not_`` from ``jmapy.orm`` combine them:
    unread_from_alice = and_(
        Email.in_mailbox(inbox_id),
        Email.from_contains("alice@example.com"),
-       Email.not_keyword(Keywords.SEEN),
+       Email.not_keyword(Keywords.SEEN)
    )
 
 Dates in filters must be timezone-aware, such as
@@ -118,8 +123,16 @@ email the value, typed by the form:
 
    from jmapy.capability.mail.email import Header, URLs
 
-   unsubscribe = Email.header(header=Header.LIST_UNSUBSCRIBE, as_type=URLs)
-   response = await session.execute(Email.get(ids, properties=[unsubscribe]))
+   unsubscribe = Email.header(
+       header=Header.LIST_UNSUBSCRIBE,
+       as_type=URLs
+   )
+   response = await session.execute(
+       Email.get(
+           ids,
+           properties=[unsubscribe]
+       )
+   )
    for email in response.expect_first().list:
        print(email.header(header=Header.LIST_UNSUBSCRIBE, as_type=URLs))
 

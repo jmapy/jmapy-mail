@@ -10,8 +10,14 @@ the rest of jmapy.
 
    async with start_session(login, MailCapability) as session:
        response = await session.execute(
-           Email.query(filter=Email.text_contains("invoice"), limit=10).then(
-               lambda found: Email.get(found.ids, properties=[Email.subject])
+           Email.query(
+               filter=Email.text_contains("invoice"),
+               limit=10
+           ).then(
+               lambda found: Email.get(
+                   found.ids,
+                   properties=[Email.subject]
+               )
            )
        )
        _, emails = response.expect_all()
