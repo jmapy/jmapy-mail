@@ -40,3 +40,15 @@ Python 3.12 or later, and installs as ``jmapy.capability.mail``.
    usage
    examples
    api
+
+.. toctree::
+   :caption: Other jmapy packages
+
+   jmapy <https://jmapy.github.io/jmapy/>
+   jmapy-submission <https://jmapy.github.io/jmapy-submission/>
+   jmapy-vacationresponse <https://jmapy.github.io/jmapy-vacationresponse/>
+   jmapy-mdn <https://jmapy.github.io/jmapy-mdn/>
+   jmapy-quota <https://jmapy.github.io/jmapy-quota/>
+   jmapy-contacts <https://jmapy.github.io/jmapy-contacts/>
+   jmapy-sieve <https://jmapy.github.io/jmapy-sieve/>
+   jmapy-stalwart <https://jmapy.github.io/jmapy-stalwart/>
